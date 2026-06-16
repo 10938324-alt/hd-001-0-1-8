@@ -1,6 +1,7 @@
 <script setup>
-import { computed, reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { formatDateTime } from '../utils/date'
+import ShareModal from './ShareModal.vue'
 
 const props = defineProps({
   activity: { type: Object, required: true },
@@ -10,6 +11,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['join', 'favorite', 'review', 'status'])
+
+const shareModalVisible = ref(false)
 
 const joinForm = reactive({
   name: '',
@@ -46,9 +49,14 @@ function submitReview() {
     <div class="card-main">
       <div class="card-topline">
         <span class="tag">{{ activity.type }}</span>
-        <button class="ghost icon-text" type="button" @click="emit('favorite', activity.id)">
-          {{ meta.isFavorite ? '★ 已收藏' : '☆ 收藏' }}
-        </button>
+        <div class="topline-actions">
+          <button class="ghost icon-text" type="button" @click="shareModalVisible = true">
+            🔗 分享
+          </button>
+          <button class="ghost icon-text" type="button" @click="emit('favorite', activity.id)">
+            {{ meta.isFavorite ? '★ 已收藏' : '☆ 收藏' }}
+          </button>
+        </div>
       </div>
 
       <h3>{{ activity.title }}</h3>
@@ -137,5 +145,12 @@ function submitReview() {
         </div>
       </details>
     </div>
+
+    <ShareModal
+      :visible="shareModalVisible"
+      :activity="activity"
+      :meta="meta"
+      @close="shareModalVisible = false"
+    />
   </article>
 </template>

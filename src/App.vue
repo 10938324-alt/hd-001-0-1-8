@@ -1,7 +1,8 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, onMounted, onUnmounted } from 'vue'
 import ActivityCard from './components/ActivityCard.vue'
 import ActivityForm from './components/ActivityForm.vue'
+import ShareLanding from './components/ShareLanding.vue'
 import { activityTypes } from './services/activityStore'
 import { useBoard } from './composables/useBoard'
 import { formatDateTime } from './utils/date'
@@ -25,6 +26,44 @@ const toast = ref('')
 const filters = reactive({
   type: '全部',
   area: '',
+})
+
+const shareActivityId = ref('')
+const isShareView = ref(false)
+
+function parseHash() {
+  const hash = window.location.hash || ''
+  const match = hash.match(/^#\/share\/(.+)$/)
+  if (match) {
+    shareActivityId.value = match[1]
+    isShareView.value = true
+  } else {
+    shareActivityId.value = ''
+    isShareView.value = false
+  }
+}
+
+function goToHome() {
+  window.location.hash = ''
+  isShareView.value = false
+  shareActivityId.value = ''
+  activeView.value = 'activities'
+}
+
+function browseMoreActivities() {
+  window.location.hash = ''
+  isShareView.value = false
+  shareActivityId.value = ''
+  activeView.value = 'activities'
+}
+
+onMounted(() => {
+  parseHash()
+  window.addEventListener('hashchange', parseHash)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('hashchange', parseHash)
 })
 
 const filteredActivities = computed(() => {
@@ -67,7 +106,14 @@ function onCreate(payload) {
 </script>
 
 <template>
-  <main class="app-shell">
+  <ShareLanding
+    v-if="isShareView"
+    :activity-id="shareActivityId"
+    @go-home="goToHome"
+    @browse-more="browseMoreActivities"
+  />
+
+  <main v-else class="app-shell">
     <header class="app-header">
       <div>
         <h1>兴趣约局信息板</h1>

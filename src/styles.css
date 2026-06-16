@@ -245,6 +245,18 @@ textarea {
   gap: 12px;
 }
 
+.topline-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.topline-actions .icon-text {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
 .tag,
 .status,
 .rank-type {
